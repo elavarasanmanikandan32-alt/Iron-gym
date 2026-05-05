@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRONFORGE GYM</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #181818;
+    --border: #2a2a2a;
+    --red: #e63b2e;
+    --red-dark: #b52e22;
+    --orange: #ff6b35;
+    --white: #f0ede8;
+    --muted: #888;
+    --gold: #c9a84c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--red); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 48px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Black Ops One', cursive;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--red);
+    text-shadow: 0 0 30px rgba(230,59,46,0.4);
+  }
+  .logo span { color: var(--white); }
+  .nav-links { display:flex; gap:32px; list-style:none; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--red); }
+  .nav-cta {
+    background: var(--red);
+    color: var(--white) !important;
+    padding: 10px 24px;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background .2s !important;
+  }
+  .nav-cta:hover { background: var(--orange) !important; color: var(--white) !important; }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+  .hamburger span { display:block; width:24px; height:2px; background:var(--white); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    background: var(--black);
+    padding: 0 48px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(230,59,46,0.03) 80px, rgba(230,59,46,0.03) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(230,59,46,0.03) 80px, rgba(230,59,46,0.03) 81px);
+  }
+  .hero-accent {
+    position: absolute; right: -100px; top: 50%; transform: translateY(-50%);
+    font-family: 'Black Ops One', cursive;
+    font-size: 400px; line-height: 1;
+    color: rgba(230,59,46,0.04);
+    user-select: none; pointer-events: none;
+    letter-spacing: -20px;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 6px; text-transform: uppercase;
+    color: var(--red);
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px;
+    animation: fadeUp .8s ease both;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 40px; height: 2px; background: var(--red);
+  }
+  .hero-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(64px, 10vw, 120px);
+    line-height: .9;
+    letter-spacing: -2px;
+    margin-bottom: 28px;
+    animation: fadeUp .8s .1s ease both;
+  }
+  .hero-title em {
+    font-style: normal;
+    -webkit-text-stroke: 2px var(--red);
+    color: transparent;
+  }
+  .hero-sub {
+    font-size: 18px; font-weight: 300; color: var(--muted);
+    max-width: 500px; line-height: 1.6;
+    margin-bottom: 48px;
+    animation: fadeUp .8s .2s ease both;
+  }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp .8s .3s ease both; }
+  .btn-primary {
+    background: var(--red); color: var(--white);
+    padding: 16px 40px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    border: none; cursor: pointer;
+    transition: background .2s, transform .15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--orange); transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    padding: 16px 40px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: border-color .2s, transform .15s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--white); transform: translateY(-2px); }
+  .hero-stats {
+    position: absolute; bottom: 48px; right: 48px;
+    display: flex; gap: 48px;
+    animation: fadeUp .8s .5s ease both;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 42px; color: var(--red);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  /* SECTIONS */
+  section { padding: 100px 48px; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 5px;
+    text-transform: uppercase; color: var(--red);
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); max-width:60px; }
+  .section-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(40px, 5vw, 68px);
+    line-height: 1; margin-bottom: 12px;
+  }
+  .section-sub { font-size: 16px; color: var(--muted); font-weight: 300; margin-bottom: 60px; max-width: 520px; line-height: 1.7; }
+
+  /* CLASSES */
+  #classes { background: var(--dark); }
+  .classes-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px;
+  }
+  .class-card {
+    background: var(--card); padding: 40px 32px;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: transform .25s, border-color .25s;
+    cursor: pointer;
+  }
+  .class-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: var(--red); transform: scaleX(0); transform-origin: left;
+    transition: transform .3s;
+  }
+  .class-card:hover { transform: translateY(-4px); border-color: var(--red); }
+  .class-card:hover::before { transform: scaleX(1); }
+  .class-icon { font-size: 36px; margin-bottom: 20px; }
+  .class-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px; font-weight: 900; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .class-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+  .class-meta { display:flex; gap:16px; }
+  .class-tag {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--red); font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; border: 1px solid rgba(230,59,46,0.3); padding: 4px 10px;
+  }
+
+  /* TRAINERS */
+  .trainers-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;
+  }
+  .trainer-card {
+    background: var(--card); border: 1px solid var(--border);
+    overflow: hidden; transition: transform .25s;
+  }
+  .trainer-card:hover { transform: translateY(-6px); }
+  .trainer-img {
+    height: 240px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+    position: relative; overflow: hidden;
+  }
+  .trainer-img::after {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(to top, var(--card) 0%, transparent 60%);
+  }
+  .trainer-info { padding: 20px 24px 28px; }
+  .trainer-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .trainer-role { font-size: 12px; color: var(--red); letter-spacing: 2px; text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+
+  /* PRICING */
+  #pricing { background: var(--dark); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2px;
+  }
+  .plan-card {
+    background: var(--card); padding: 48px 36px;
+    border: 1px solid var(--border); position: relative;
+    transition: transform .25s;
+  }
+  .plan-card.featured {
+    background: var(--red); border-color: var(--red);
+    transform: scaleY(1.02);
+  }
+  .plan-card:hover { transform: translateY(-4px); }
+  .plan-card.featured:hover { transform: scaleY(1.02) translateY(-4px); }
+  .plan-badge {
+    position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--black);
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+    padding: 6px 20px;
+  }
+  .plan-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .plan-card.featured .plan-name { color: rgba(240,237,232,0.7); }
+  .plan-price {
+    font-family: 'Black Ops One', cursive;
+    font-size: 64px; line-height: 1; margin-bottom: 4px;
+  }
+  .plan-period { font-size: 13px; color: var(--muted); margin-bottom: 36px; }
+  .plan-card.featured .plan-period { color: rgba(240,237,232,0.6); }
+  .plan-features { list-style: none; margin-bottom: 40px; }
+  .plan-features li {
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px; display: flex; gap: 10px; align-items: center;
+  }
+  .plan-card.featured .plan-features li { border-color: rgba(240,237,232,0.2); }
+  .plan-features li::before { content:'✓'; color: var(--red); font-weight: 900; }
+  .plan-card.featured .plan-features li::before { color: var(--white); }
+  .plan-btn {
+    width: 100%; padding: 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    border: 2px solid var(--red); background: transparent; color: var(--red);
+    cursor: pointer; transition: all .2s;
+  }
+  .plan-btn:hover { background: var(--red); color: var(--white); }
+  .plan-card.featured .plan-btn {
+    background: var(--white); color: var(--red); border-color: var(--white);
+  }
+  .plan-card.featured .plan-btn:hover { background: var(--black); border-color: var(--black); color: var(--white); }
+
+  /* SCHEDULE */
+  .schedule-table { width: 100%; border-collapse: collapse; }
+  .schedule-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); padding: 12px 20px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .schedule-table td { padding: 14px 20px; border-bottom: 1px solid rgba(42,42,42,0.5); font-size: 14px; }
+  .schedule-table tr:hover td { background: rgba(230,59,46,0.04); }
+  .sched-class { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; text-transform: uppercase; }
+  .sched-spots { font-size: 11px; letter-spacing: 1px; }
+  .sched-spots.open { color: #4caf50; }
+  .sched-spots.few { color: var(--gold); }
+  .sched-spots.full { color: var(--muted); }
+  .sched-book {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--white); padding: 6px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+    cursor: pointer; transition: all .2s;
+  }
+  .sched-book:hover { background: var(--red); border-color: var(--red); }
+  .sched-book:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* AI COACH */
+  #ai-coach { background: var(--black); position: relative; overflow: hidden; }
+  .ai-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(230,59,46,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .ai-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .ai-chat {
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; flex-direction: column; height: 500px;
+  }
+  .ai-chat-header {
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .ai-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; animation: pulse 2s infinite; }
+  .ai-chat-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .ai-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .msg { max-width: 80%; font-size: 14px; line-height: 1.6; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  .msg-bubble {
+    padding: 12px 16px; font-size: 14px; line-height: 1.6;
+  }
+  .msg.bot .msg-bubble { background: rgba(230,59,46,0.1); border-left: 2px solid var(--red); }
+  .msg.user .msg-bubble { background: var(--border); }
+  .msg-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif; margin-bottom: 6px;
+  }
+  .msg.user .msg-label { text-align: right; }
+  .ai-input-area {
+    padding: 16px 24px; border-top: 1px solid var(--border);
+    display: flex; gap: 12px;
+  }
+  .ai-input {
+    flex: 1; background: var(--dark); border: 1px solid var(--border);
+    color: var(--white); padding: 12px 16px; font-family: 'Barlow', sans-serif;
+    font-size: 14px; outline: none; transition: border-color .2s;
+  }
+  .ai-input:focus { border-color: var(--red); }
+  .ai-input::placeholder { color: var(--muted); }
+  .ai-send {
+    background: var(--red); border: none; color: var(--white);
+    padding: 12px 20px; cursor: pointer; font-size: 16px;
+    transition: background .2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .ai-send:hover { background: var(--orange); }
+  .ai-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* REGISTER MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; visibility: hidden; transition: all .3s;
+  }
+  .modal-overlay.active { opacity: 1; visibility: visible; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 48px; max-width: 520px; width: 100%;
+    position: relative; transform: translateY(20px); transition: transform .3s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.active .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    background: none; border: none; color: var(--muted);
+    font-size: 24px; cursor: pointer; line-height: 1;
+  }
+  .modal-close:hover { color: var(--white); }
+  .modal-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 36px; margin-bottom: 8px; color: var(--red);
+  }
+  .modal-sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .form-input {
+    width: 100%; background: var(--dark); border: 1px solid var(--border);
+    color: var(--white); padding: 14px 16px; font-family: 'Barlow', sans-serif;
+    font-size: 14px; outline: none; transition: border-color .2s;
+  }
+  .form-input:focus { border-color: var(--red); }
+  .form-input::placeholder { color: rgba(136,136,136,0.5); }
+  .form-select {
+    width: 100%; background: var(--dark); border: 1px solid var(--border);
+    color: var(--white); padding: 14px 16px; font-family: 'Barlow', sans-serif;
+    font-size: 14px; outline: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  .form-submit {
+    width: 100%; padding: 18px;
+    background: var(--red); border: none; color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    cursor: pointer; transition: background .2s;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    margin-top: 8px;
+  }
+  .form-submit:hover { background: var(--orange); }
+  .form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .success-msg {
+    text-align: center; padding: 20px 0;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .success-icon { font-size: 48px; margin-bottom: 16px; }
+  .success-title { font-size: 28px; font-weight: 900; text-transform: uppercase; color: #4caf50; margin-bottom: 8px; }
+  .success-text { color: var(--muted); font-size: 14px; }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed; bottom: 32px; right: 32px; z-index: 3000;
+    background: var(--card); border-left: 3px solid var(--red);
+    padding: 16px 20px; max-width: 320px;
+    font-size: 14px; transform: translateX(400px); transition: transform .4s;
+  }
+  .notif.show { transform: translateX(0); }
+  .notif.success { border-color: #4caf50; }
+  .notif-title { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); padding: 60px 48px 30px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-logo { font-family: 'Black Ops One', cursive; font-size: 32px; color: var(--red); margin-bottom: 12px; }
+  .footer-tagline { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 280px; }
+  .footer-col-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 20px; font-weight: 700;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 10px; }
+  .footer-links a { font-size: 14px; color: var(--muted); transition: color .2s; }
+  .footer-links a:hover { color: var(--red); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border); padding-top: 24px;
+    font-size: 12px; color: var(--muted);
+  }
+  .footer-socials { display: flex; gap: 16px; }
+  .footer-social {
+    width: 36px; height: 36px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: pointer; transition: all .2s;
+    text-decoration: none; color: var(--muted);
+  }
+  .footer-social:hover { border-color: var(--red); color: var(--red); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 60px 24px; }
+    #hero { padding: 0 24px; }
+    .hero-stats { right: 24px; gap: 24px; }
+    .stat-num { font-size: 28px; }
+    .ai-layout { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .hero-stats { display: none; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .modal { padding: 32px 24px; }
+  }
+
+  /* TYPING INDICATOR */
+  .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 12px 16px; }
+  .typing-indicator span {
+    width: 6px; height: 6px; background: var(--red); border-radius: 50%;
+    animation: typing 1.2s infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: .2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: .4s; }
+  @keyframes typing {
+    0%, 80%, 100% { transform: scale(.8); opacity: .4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* MEMBERS TABLE */
+  .members-section { margin-top: 40px; }
+  .members-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .members-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); padding: 10px 16px; text-align: left;
+    border-bottom: 1px solid var(--border); background: var(--dark);
+  }
+  .members-table td { padding: 10px 16px; border-bottom: 1px solid rgba(42,42,42,0.4); }
+  .member-plan-badge {
+    display: inline-block; padding: 3px 8px;
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+  }
+  .badge-starter { background: rgba(136,136,136,0.15); color: var(--muted); }
+  .badge-warrior { background: rgba(230,59,46,0.15); color: var(--red); }
+  .badge-elite { background: rgba(201,168,76,0.2); color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">IRON<span>FORGE</span></div>
+  <ul class="nav-links">
+    <li><a href="#classes">Classes</a></li>
+    <li><a href="#trainers">Trainers</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#ai-coach">AI Coach</a></li>
+    <li><a href="#" class="nav-cta" onclick="openModal()">Join Now</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-accent">FIT</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">EST. 2019 — FORGE YOUR LIMITS</div>
+    <h1 class="hero-title">
+      BUILT FOR<br>
+      THE <em>IRON</em><br>
+      MINDED
+    </h1>
+    <p class="hero-sub">No excuses. No limits. Just raw commitment and a community that pushes you beyond what you thought possible.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openModal()">Start Your Journey</button>
+      <a href="#classes" class="btn-ghost">Explore Classes</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num" id="memberCount">0</div>
+      <div class="stat-label">Active Members</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24</div>
+      <div class="stat-label">Classes/Week</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">12</div>
+      <div class="stat-label">Expert Trainers</div>
+    </div>
+  </div>
+</section>
+
+<!-- CLASSES -->
+<section id="classes">
+  <div class="section-label">What We Offer</div>
+  <h2 class="section-title">OUR CLASSES</h2>
+  <p class="section-sub">From strength to endurance, our expert-led classes push every boundary.</p>
+  <div class="classes-grid" id="classesGrid"></div>
+</section>
+
+<!-- TRAINERS -->
+<section id="trainers">
+  <div class="section-label">The Team</div>
+  <h2 class="section-title">ELITE TRAINERS</h2>
+  <p class="section-sub">World-class coaches dedicated to your transformation.</p>
+  <div class="trainers-grid" id="trainersGrid"></div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule" style="background:var(--dark)">
+  <div class="section-label">This Week</div>
+  <h2 class="section-title">CLASS SCHEDULE</h2>
+  <p class="section-sub">Book your spot before it's gone.</p>
+  <div style="overflow-x:auto">
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Time</th><th>Class</th><th>Trainer</th><th>Day</th><th>Spots</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="scheduleBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- AI COACH -->
+<section id="ai-coach">
+  <div class="ai-bg"></div>
+  <div class="ai-layout" style="position:relative;z-index:1">
+    <div>
+      <div class="section-label">Powered by AI</div>
+      <h2 class="section-title">YOUR AI<br>COACH</h2>
+      <p class="section-sub">Get personalized workout plans, nutrition advice, and real-time guidance from your 24/7 AI fitness coach. Ask anything.</p>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:32px">
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)">
+          <span style="color:var(--red);font-size:20px">⚡</span> Personalized workout plans
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)">
+          <span style="color:var(--red);font-size:20px">🥩</span> Nutrition & macros guidance
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)">
+          <span style="color:var(--red);font-size:20px">📈</span> Progress tracking tips
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted)">
+          <span style="color:var(--red);font-size:20px">🔥</span> Injury prevention advice
+        </div>
+      </div>
+    </div>
+    <div class="ai-chat">
+      <div class="ai-chat-header">
+        <div class="ai-dot"></div>
+        <span class="ai-chat-title">IronForge AI Coach</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted)">Online</span>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="msg bot">
+          <div class="msg-label">AI Coach</div>
+          <div class="msg-bubble">Welcome to IronForge! I'm your personal AI coach. Ask me anything — workouts, nutrition, recovery, goals. Let's get to work. 💪</div>
+        </div>
+      </div>
+      <div class="ai-input-area">
+        <input class="ai-input" id="aiInput" placeholder="Ask your coach anything..." onkeydown="if(event.key==='Enter')sendAI()">
+        <button class="ai-send" id="aiSendBtn" onclick="sendAI()">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Membership Plans</div>
+  <h2 class="section-title">CHOOSE YOUR<br>BATTLE</h2>
+  <p class="section-sub">No hidden fees. Cancel anytime. Start forging today.</p>
+  <div class="pricing-grid" id="pricingGrid"></div>
+</section>
+
+<!-- ADMIN PANEL (hidden by default) -->
+<section id="admin" style="background:var(--dark);display:none">
+  <div class="section-label">Admin</div>
+  <h2 class="section-title">MEMBER DATABASE</h2>
+  <p class="section-sub">Registered members overview.</p>
+  <div class="members-section">
+    <table class="members-table">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Plan</th><th>Goal</th><th>Joined</th></tr>
+      </thead>
+      <tbody id="membersBody"></tbody>
+    </table>
+    <div id="noMembers" style="padding:40px;text-align:center;color:var(--muted);font-size:14px;display:none">
+      No members registered yet.
+    </div>
+  </div>
+  <button onclick="clearMembers()" style="margin-top:24px;background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px 20px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase">
+    Clear All Records
+  </button>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">IRONFORGE</div>
+      <p class="footer-tagline">Where ordinary people become extraordinary athletes. Join thousands who've already transformed their lives.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#classes">Classes</a></li>
+        <li><a href="#trainers">Trainers</a></li>
+        <li><a href="#schedule">Schedule</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Hours</div>
+      <ul class="footer-links">
+        <li><a href="#">Mon–Fri: 5am–11pm</a></li>
+        <li><a href="#">Sat: 6am–9pm</a></li>
+        <li><a href="#">Sun: 7am–8pm</a></li>
+        <li><a href="#">Holidays: 8am–6pm</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">123 Iron Street</a></li>
+        <li><a href="#">Chennai, TN 600001</a></li>
+        <li><a href="#">+91 98765 43210</a></li>
+        <li><a href="#">info@ironforge.gym</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 IronForge Gym. All rights reserved.</span>
+    <div style="display:flex;gap:20px;align-items:center">
+      <span style="font-size:11px;color:rgba(136,136,136,0.5);cursor:pointer" onclick="toggleAdmin()">⚙ Admin</span>
+      <div class="footer-socials">
+        <a class="footer-social" href="#">in</a>
+        <a class="footer-social" href="#">tw</a>
+        <a class="footer-social" href="#">ig</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOut(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="formContent">
+      <div class="modal-title">FORGE IN</div>
+      <p class="modal-sub">Join the IronForge family. First class free.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="fname" placeholder="Marcus" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="lname" placeholder="Cruz" type="text">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" id="email" placeholder="marcus@example.com" type="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="phone" placeholder="+91 98765 43210" type="tel">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Membership Plan</label>
+        <select class="form-select form-input" id="plan">
+          <option value="">Select a plan</option>
+          <option value="Starter">Starter — ₹999/mo</option>
+          <option value="Warrior">Warrior — ₹1,799/mo</option>
+          <option value="Elite">Elite — ₹2,999/mo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Primary Goal</label>
+        <select class="form-select form-input" id="goal">
+          <option value="">Select your goal</option>
+          <option value="Weight Loss">Weight Loss</option>
+          <option value="Muscle Gain">Muscle Gain</option>
+          <option value="Endurance">Endurance & Cardio</option>
+          <option value="General Fitness">General Fitness</option>
+          <option value="Athletic Performance">Athletic Performance</option>
+        </select>
+      </div>
+      <button class="form-submit" id="submitBtn" onclick="submitForm()">FORGE YOUR PATH</button>
+    </div>
+    <div id="successContent" style="display:none">
+      <div class="success-msg">
+        <div class="success-icon">💪</div>
+        <div class="success-title">Welcome to IronForge!</div>
+        <p class="success-text" id="successText"></p>
+        <br>
+        <button class="btn-primary" onclick="closeModal()" style="display:inline-block">LET'S GO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notification">
+  <div class="notif-title" id="notifTitle">Notification</div>
+  <div id="notifMsg"></div>
+</div>
+
+<script>
+/* =========================================================
+   BACKEND — localStorage-based data store
+   ========================================================= */
+const DB = {
+  getMembers() { try { return JSON.parse(localStorage.getItem('if_members') || '[]'); } catch(e){ return []; } },
+  saveMembers(m) { localStorage.setItem('if_members', JSON.stringify(m)); },
+  addMember(data) {
+    const members = this.getMembers();
+    const member = { ...data, id: Date.now(), joinedAt: new Date().toLocaleDateString('en-IN') };
+    members.push(member);
+    this.saveMembers(members);
+    return member;
+  },
+  getBookings() { try { return JSON.parse(localStorage.getItem('if_bookings') || '[]'); } catch(e){ return []; } },
+  addBooking(slot) {
+    const bookings = this.getBookings();
+    bookings.push({ slot, bookedAt: new Date().toISOString() });
+    localStorage.setItem('if_bookings', JSON.stringify(bookings));
+  },
+  isBooked(slot) {
+    return this.getBookings().some(b => b.slot === slot);
+  }
+};
+
+/* =========================================================
+   DATA
+   ========================================================= */
+const CLASSES = [
+  { icon:'🏋️', name:'PowerLift', desc:'Heavy compound lifts for maximum strength and muscle mass.', level:'Advanced', time:'60 min' },
+  { icon:'🥊', name:'Combat HIIT', desc:'Boxing-inspired high intensity intervals. Burn fat fast.', level:'Intermediate', time:'45 min' },
+  { icon:'🧘', name:'FlexCore', desc:'Deep stretch and core stability for injury-free training.', level:'All Levels', time:'50 min' },
+  { icon:'🚴', name:'CycloFire', desc:'High-energy indoor cycling to torch calories and build cardio.', level:'All Levels', time:'45 min' },
+  { icon:'🤸', name:'Functional X', desc:'Real-world movement patterns for athletic performance.', level:'Intermediate', time:'55 min' },
+  { icon:'⚡', name:'MetaForge', desc:'Metabolic conditioning circuits for total body transformation.', level:'Advanced', time:'50 min' },
+];
+
+const TRAINERS = [
+  { emoji:'🧔', name:'ARJUN MEHTA', role:'Head of Strength & Conditioning', bg:'#1a0a0a' },
+  { emoji:'👩', name:'PRIYA NAIR', role:'HIIT & Combat Specialist', bg:'#0a0a1a' },
+  { emoji:'🧑', name:'VIKRAM SINGH', role:'Functional Fitness Expert', bg:'#0a1a0a' },
+  { emoji:'👩‍🦱', name:'DEEPA KRISHNAN', role:'Yoga & Recovery Coach', bg:'#1a1a0a' },
+];
+
+const SCHEDULE = [
+  { time:'06:00 AM', cls:'PowerLift', trainer:'Arjun Mehta', day:'Monday', spots:3, total:15 },
+  { time:'07:30 AM', cls:'CycloFire', trainer:'Priya Nair', day:'Monday', spots:8, total:20 },
+  { time:'09:00 AM', cls:'FlexCore', trainer:'Deepa Krishnan', day:'Tuesday', spots:12, total:20 },
+  { time:'06:00 PM', cls:'Combat HIIT', trainer:'Priya Nair', day:'Tuesday', spots:0, total:15 },
+  { time:'07:00 PM', cls:'MetaForge', trainer:'Vikram Singh', day:'Wednesday', spots:5, total:12 },
+  { time:'06:30 AM', cls:'Functional X', trainer:'Vikram Singh', day:'Thursday', spots:9, total:15 },
+  { time:'08:00 AM', cls:'PowerLift', trainer:'Arjun Mehta', day:'Friday', spots:2, total:15 },
+  { time:'10:00 AM', cls:'CycloFire', trainer:'Priya Nair', day:'Saturday', spots:15, total:25 },
+];
+
+const PLANS = [
+  {
+    name:'Starter', price:'₹999', period:'/month',
+    features:['Access to gym floor', '2 group classes/week', 'Locker room access', 'Basic fitness assessment'],
+    featured: false
+  },
+  {
+    name:'Warrior', price:'₹1,799', period:'/month',
+    features:['Unlimited group classes', 'Gym floor 24/7', 'AI Coach access', 'Monthly body composition', '1 PT session/month', 'Guest pass x2'],
+    featured: true
+  },
+  {
+    name:'Elite', price:'₹2,999', period:'/month',
+    features:['Everything in Warrior', 'Unlimited PT sessions', 'Nutrition coaching', 'Priority class booking', 'Recovery suite access', 'Exclusive events'],
+    featured: false
+  },
+];
+
+/* =========================================================
+   RENDER FUNCTIONS
+   ========================================================= */
+function renderClasses() {
+  document.getElementById('classesGrid').innerHTML = CLASSES.map(c => `
+    <div class="class-card">
+      <div class="class-icon">${c.icon}</div>
+      <div class="class-name">${c.name}</div>
+      <p class="class-desc">${c.desc}</p>
+      <div class="class-meta">
+        <span class="class-tag">${c.level}</span>
+        <span class="class-tag">${c.time}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTrainers() {
+  document.getElementById('trainersGrid').innerHTML = TRAINERS.map(t => `
+    <div class="trainer-card">
+      <div class="trainer-img" style="background:${t.bg}">
+        <span style="position:relative;z-index:1;font-size:90px">${t.emoji}</span>
+      </div>
+      <div class="trainer-info">
+        <div class="trainer-name">${t.name}</div>
+        <div class="trainer-role">${t.role}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSchedule() {
+  const bookings = DB.getBookings().map(b => b.slot);
+  document.getElementById('scheduleBody').innerHTML = SCHEDULE.map((s, i) => {
+    const id = `slot_${i}`;
+    const booked = bookings.includes(id);
+    let spotsClass = s.spots > 5 ? 'open' : s.spots > 0 ? 'few' : 'full';
+    let spotsText = s.spots === 0 ? 'FULL' : `${s.spots} spots left`;
+    return `
+      <tr>
+        <td style="color:var(--muted)">${s.time}</td>
+        <td><div class="sched-class">${s.cls}</div></td>
+        <td style="color:var(--muted)">${s.trainer}</td>
+        <td><span style="font-size:12px;letter-spacing:1px;color:var(--gold)">${s.day}</span></td>
+        <td><span class="sched-spots ${spotsClass}">${spotsText}</span></td>
+        <td>
+          <button class="sched-book" ${s.spots===0?'disabled':''} onclick="bookClass('${id}','${s.cls}','${s.day} ${s.time}', this)">
+            ${booked ? '✓ BOOKED' : 'BOOK'}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderPricing() {
+  document.getElementById('pricingGrid').innerHTML = PLANS.map(p => `
+    <div class="plan-card ${p.featured ? 'featured' : ''}">
+      ${p.featured ? '<div class="plan-badge">Most Popular</div>' : ''}
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-price">${p.price}</div>
+      <div class="plan-period">${p.period} · Cancel anytime</div>
+      <ul class="plan-features">
+        ${p.features.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+      <button class="plan-btn" onclick="openModal('${p.name}')">GET STARTED</button>
+    </div>
+  `).join('');
+}
+
+function updateMemberCount() {
+  const count = DB.getMembers().length + 847; // seed number
+  const el = document.getElementById('memberCount');
+  let start = 0;
+  const step = Math.ceil(count / 60);
+  const timer = setInterval(() => {
+    start += step;
+    if(start >= count) { el.textContent = count; clearInterval(timer); }
+    else el.textContent = start;
+  }, 25);
+}
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+function openModal(plan) {
+  document.getElementById('modalOverlay').classList.add('active');
+  document.getElementById('formContent').style.display = '';
+  document.getElementById('successContent').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  if(plan) document.getElementById('plan').value = plan;
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+function closeModalOut(e) {
+  if(e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function submitForm() {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const plan  = document.getElementById('plan').value;
+  const goal  = document.getElementById('goal').value;
+
+  if(!fname || !lname || !email || !plan || !goal) {
+    showNotif('error', 'INCOMPLETE FORM', 'Please fill in all required fields.');
+    return;
+  }
+  if(!email.includes('@')) {
+    showNotif('error', 'INVALID EMAIL', 'Please enter a valid email address.');
+    return;
+  }
+
+  document.getElementById('submitBtn').disabled = true;
+
+  // Simulate backend save (localStorage)
+  setTimeout(() => {
+    DB.addMember({ firstName: fname, lastName: lname, email, phone, plan, goal });
+    updateMemberCount();
+    renderAdmin();
+
+    document.getElementById('formContent').style.display = 'none';
+    document.getElementById('successContent').style.display = '';
+    document.getElementById('successText').textContent =
+      `Hey ${fname}! Your ${plan} membership is confirmed. We'll contact you at ${email} with your welcome pack.`;
+    
+    showNotif('success', 'WELCOME ABOARD!', `${fname} has joined as a ${plan} member.`);
+  }, 800);
+}
+
+/* =========================================================
+   BOOKING
+   ========================================================= */
+function bookClass(id, cls, time, btn) {
+  if(DB.isBooked(id)) return;
+  DB.addBooking(id);
+  btn.textContent = '✓ BOOKED';
+  btn.style.background = 'rgba(76,175,80,0.2)';
+  btn.style.borderColor = '#4caf50';
+  btn.style.color = '#4caf50';
+  showNotif('success', 'CLASS BOOKED!', `${cls} on ${time} confirmed.`);
+}
+
+/* =========================================================
+   NOTIFICATION
+   ========================================================= */
+function showNotif(type, title, msg) {
+  const n = document.getElementById('notification');
+  document.getElementById('notifTitle').textContent = title;
+  document.getElementById('notifMsg').textContent = msg;
+  n.className = 'notif ' + (type === 'success' ? 'success' : '');
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 4000);
+}
+
+/* =========================================================
+   AI COACH (Claude API)
+   ========================================================= */
+const aiHistory = [];
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+
+  input.value = '';
+  document.getElementById('aiSendBtn').disabled = true;
+  appendMsg('user', msg);
+
+  const typing = document.createElement('div');
+  typing.className = 'msg bot';
+  typing.id = 'typing';
+  typing.innerHTML = '<div class="msg-label">AI Coach</div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  document.getElementById('aiMessages').appendChild(typing);
+  scrollChat();
+
+  aiHistory.push({ role: 'user', content: msg });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the IronForge AI Coach — a sharp, motivating, no-nonsense fitness expert at IronForge Gym in Chennai, India. 
+You give concise, actionable advice on workouts, nutrition, recovery, and goal-setting. 
+Keep responses punchy and energetic — 2-4 sentences max unless a detailed plan is requested. 
+Reference IronForge classes (PowerLift, Combat HIIT, FlexCore, CycloFire, Functional X, MetaForge) when relevant.
+Use ₹ for currency. Speak like a world-class coach who genuinely cares about results.`,
+        messages: aiHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c => c.text || '').join('') || "Let's crush it! Ask me about workouts or nutrition.";
+    document.getElementById('typing')?.remove();
+    aiHistory.push({ role: 'assistant', content: reply });
+    appendMsg('bot', reply);
+  } catch(err) {
+    document.getElementById('typing')?.remove();
+    appendMsg('bot', "I'm having trouble connecting right now. But remember — no excuses, keep pushing! Try me again in a moment. 💪");
+  }
+  document.getElementById('aiSendBtn').disabled = false;
+}
+
+function appendMsg(role, text) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  wrap.innerHTML = `<div class="msg-label">${role === 'bot' ? 'AI Coach' : 'You'}</div><div class="msg-bubble">${text}</div>`;
+  document.getElementById('aiMessages').appendChild(wrap);
+  scrollChat();
+}
+
+function scrollChat() {
+  const m = document.getElementById('aiMessages');
+  m.scrollTop = m.scrollHeight;
+}
+
+/* =========================================================
+   ADMIN
+   ========================================================= */
+function toggleAdmin() {
+  const a = document.getElementById('admin');
+  a.style.display = a.style.display === 'none' ? 'block' : 'none';
+  if(a.style.display === 'block') { renderAdmin(); a.scrollIntoView({behavior:'smooth'}); }
+}
+
+function renderAdmin() {
+  const members = DB.getMembers();
+  const tbody = document.getElementById('membersBody');
+  const noMsg = document.getElementById('noMembers');
+  if(!members.length) {
+    tbody.innerHTML = '';
+    noMsg.style.display = 'block';
+    return;
+  }
+  noMsg.style.display = 'none';
+  tbody.innerHTML = members.map((m, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td><strong>${m.firstName} ${m.lastName}</strong></td>
+      <td style="color:var(--muted)">${m.email}</td>
+      <td><span class="member-plan-badge badge-${m.plan.toLowerCase()}">${m.plan}</span></td>
+      <td style="color:var(--muted)">${m.goal}</td>
+      <td style="color:var(--muted)">${m.joinedAt}</td>
+    </tr>
+  `).join('');
+}
+
+function clearMembers() {
+  if(confirm('Delete all member records?')) {
+    localStorage.removeItem('if_members');
+    renderAdmin();
+    updateMemberCount();
+    showNotif('error', 'CLEARED', 'All member records deleted.');
+  }
+}
+
+/* =========================================================
+   NAV MOBILE
+   ========================================================= */
+function toggleMenu() {
+  const links = document.querySelector('.nav-links');
+  if(links.style.display === 'flex') {
+    links.style.display = 'none';
+  } else {
+    links.style.cssText = 'display:flex;flex-direction:column;position:fixed;top:60px;left:0;right:0;background:rgba(10,10,10,0.98);padding:20px 24px;gap:16px;border-bottom:1px solid var(--border);z-index:999';
+  }
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderClasses();
+renderTrainers();
+renderSchedule();
+renderPricing();
+updateMemberCount();
+</script>
+</body>
+</html>
